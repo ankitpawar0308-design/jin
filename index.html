@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Architect & Structural Engineer Finder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body{background:#f4f6f9}
+.card{border-radius:14px}
+</style>
+</head>
+
+<body class="container py-4">
+
+<h3 class="text-center mb-3">🏗️ Architect & Structural Engineer Directory</h3>
+
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#list">List Yourself</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#find">Find</button></li>
+</ul>
+
+<div class="tab-content">
+
+<!-- LIST -->
+<div class="tab-pane fade show active" id="list">
+  <input id="name" class="form-control mb-2" placeholder="Full Name">
+  <select id="profession" class="form-control mb-2">
+    <option>Architect</option>
+    <option>Structural Engineer</option>
+  </select>
+  <input id="city" class="form-control mb-2" placeholder="City">
+  <input id="experience" class="form-control mb-2" placeholder="Experience (Years)">
+  <input id="charges" class="form-control mb-2" placeholder="Charges ₹">
+  <input id="contact" class="form-control mb-3" placeholder="WhatsApp Number">
+
+  <button class="btn btn-success w-100" onclick="submitData()">Submit</button>
+</div>
+
+<!-- FIND -->
+<div class="tab-pane fade" id="find">
+  <input id="searchCity" class="form-control mb-2" placeholder="Search City">
+  <input id="maxPrice" class="form-control mb-3" placeholder="Max Budget ₹">
+  <div id="results"></div>
+</div>
+
+</div>
+
+<script>
+/* 🔴 PASTE YOUR APPS SCRIPT WEB APP URL */
+const API_URL = "https://script.google.com/macros/s/AKfycbx1fTVAZvzJYm6XSHz2IxF5rPDFR0OeKV-JWxC0VlJo5k1ofxCWGyaCUIVyw2BrWuyw/exec";
+
+
+function submitData(){
+  fetch(API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      name: name.value,
+      profession: profession.value,
+      city: city.value,
+      experience: experience.value,
+      charges: charges.value,
+      contact: contact.value
+    })
+  })
+  .then(res => res.text())
+  .then(txt => {
+    alert("Submitted successfully!");
+    console.log(txt);
+  })
+  .catch(err => alert("Error: " + err));
+}
+
+
+function loadData(){
+  fetch(API_URL)
+    .then(r=>r.json())
+    .then(data=>{
+      let html="";
+      data.forEach(p=>{
+        if(searchCity.value && !p.city.toLowerCase().includes(searchCity.value.toLowerCase())) return;
+        if(maxPrice.value && Number(p.charges)>Number(maxPrice.value)) return;
+
+        html+=`
+        <div class="card mb-2">
+          <div class="card-body">
+            <h5>${p.name}</h5>
+            <p>${p.profession}</p>
+            <p><a target="_blank" href="https://www.google.com/maps/search/${p.city}">📍 ${p.city}</a></p>
+            <p>Experience: ${p.experience} yrs</p>
+            <h6>₹ ${p.charges}</h6>
+            <a target="_blank" class="btn btn-success btn-sm"
+               href="https://wa.me/91${p.contact.replace(/\D/g,'')}">
+               WhatsApp
+            </a>
+          </div>
+        </div>`;
+      });
+      results.innerHTML = html || "No approved listings";
+    });
+}
+
+searchCity.oninput = loadData;
+maxPrice.oninput = loadData;
+loadData();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
